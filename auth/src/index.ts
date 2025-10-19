@@ -7,6 +7,7 @@ import { signUpRouter } from "./routes/signup";
 import { errorHandler } from "./middlewares/error-handlers";
 import { NotFoundError } from "./errors/not-found-error";
 import "express-async-errors";
+import mongoose from "mongoose";
 
 const app = express();
 app.use(json());
@@ -20,6 +21,17 @@ app.all("*", async (req, res, next) => {
 });
 app.use(errorHandler);
 
-app.listen(3000, () => {
-  console.log("listening on 3000");
-});
+const start = async () => {
+  try {
+    //connect to db with auth-mongo-srv
+    await mongoose.connect("mongodb://auth-mongo-srv:27017/auth");
+    console.log("connected to db");
+  } catch (err) {
+    console.error(err);
+  }
+  app.listen(3000, () => {
+    console.log("listening on 3000");
+  });
+};
+
+start();

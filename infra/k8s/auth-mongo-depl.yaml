@@ -10,9 +10,22 @@ spec:
 
   template:
     metadata:
-      matchLabels:
+      labels:
         app: auth-mongo
     spec:
       containers:
         - name: auth-mongo
           image: mongo #official docker hub image
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-mongo-srv
+spec:
+  selector:
+    app: auth-mongo
+  ports:
+    - name: db
+      protocol: TCP
+      port: 27017
+      targetPort: 27017
