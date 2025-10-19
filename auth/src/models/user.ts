@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { Password } from "../services/password";
 // An interface that describes the properties that
 //are required to create a new User
 interface UserAtters {
@@ -28,6 +29,15 @@ const userSchema = new mongoose.Schema({
     required: true,
   },
 });
+userSchema.pre("save", async function (done) {
+  //only hash the password if it is modified
+  if (this.isModified("password")) {
+    const hashed = await Password.toHash(this.get("password"));
+    this.set("password", hashed);
+  }
+  done();
+});
+
 userSchema.statics.build = (atters: UserAtters) => {
   return new User(atters);
 };
