@@ -1,9 +1,10 @@
 import express, { Request, Response } from "express";
-import { body, validationResult } from "express-validator";
-import { RequestValidationError } from "../errors/request-validation-error";
+import { body } from "express-validator";
+import { validateRequest } from "../middlewares/validate-request";
 import "express-async-errors";
 import { User } from "../models/user";
 import { BadRequestError } from "../errors/bad-request-error";
+import jwt from "jsonwebtoken";
 
 const router = express.Router();
 
@@ -16,18 +17,8 @@ router.post(
       .isLength({ min: 4, max: 20 })
       .withMessage("Password must be between 4 and 20 characters"),
   ],
+  validateRequest,
   async (req: Request, res: Response) => {
-    const errors = validationResult(req);
-
-    if (!errors.isEmpty()) {
-      throw new RequestValidationError(errors.array());
-      /**   {
-            type: 'field',
-            value: 'test',
-            msg: 'Email must be valid',
-            path: 'email',
-            location: 'body' }*/
-    }
     const { email, password } = req.body;
     const existingUser = await User.findOne({ email });
     if (existingUser) {
@@ -38,6 +29,21 @@ router.post(
 
     const user = User.build({ email, password });
     await user.save();
+    // gererate Jwt
+    //`jwt.sign(payload, secretOrPrivateKey, [options, callback])`
+    const userJwt = jwt.sign(
+      {
+        id: user.id,
+        email: user.email,
+      },
+      //add ! to avoid error(check been done in index.ts)
+      process.env.JWT_KEY!
+    );
+    //store it on session object
+    req.session = {
+      jwt: userJwt,
+    };
+
     res.status(201).send(user);
   }
 );

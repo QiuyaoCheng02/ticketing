@@ -1,7 +1,7 @@
 export abstract class CustomError extends Error {
   abstract statusCode: number;
   constructor(message: string) {
-    super(); // 调用 Error 的 constructor
+    super(message); // 调用 Error 的 constructor
     Object.setPrototypeOf(this, CustomError.prototype);
   }
 

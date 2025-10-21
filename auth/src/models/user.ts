@@ -19,16 +19,29 @@ interface UserDoc extends mongoose.Document {
   email: string;
   password: string;
 }
-const userSchema = new mongoose.Schema({
-  email: {
-    type: String,
-    required: true,
+const userSchema = new mongoose.Schema(
+  {
+    email: {
+      type: String,
+      required: true,
+    },
+    password: {
+      type: String,
+      required: true,
+    },
   },
-  password: {
-    type: String,
-    required: true,
-  },
-});
+  //formatting JSON in Properties in Mongodb
+  {
+    toJSON: {
+      transform(doc: any, ret: any) {
+        ret.id = ret._id;
+        delete ret._id;
+        delete ret.password;
+        delete ret.__v;
+      },
+    },
+  }
+);
 userSchema.pre("save", async function (done) {
   //only hash the password if it is modified
   if (this.isModified("password")) {
