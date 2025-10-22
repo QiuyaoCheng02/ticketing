@@ -22,7 +22,6 @@ router.post(
     const { email, password } = req.body;
     const existingUser = await User.findOne({ email });
     if (existingUser) {
-      console.log("email in use");
       throw new BadRequestError("Email in use");
       //return res.send({});
     }
