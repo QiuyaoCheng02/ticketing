@@ -6,12 +6,24 @@ manifests:
 build:
   local:
     push: false
+    #avoid duplicate images
+  tagPolicy:
+    gitCommit:
+      variant: AbbrevCommitSha
   artifacts:
-    - image: rallycoding/auth
+    - image: qiuyaocheng/auth
       context: auth
       docker:
         dockerfile: Dockerfile
       sync:
         manual:
           - src: "src/**/*.ts"
+            dest: .
+    - image: qiuyaocheng/client
+      context: client
+      docker:
+        dockerfile: Dockerfile
+      sync:
+        manual:
+          - src: "**/*.js"
             dest: .
